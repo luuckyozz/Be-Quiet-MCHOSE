@@ -40,7 +40,8 @@ There are two modes:
 
 ## The easy way: the flasher assistant
 
-Open **[`index.html`](index.html)** in Chrome or Edge (Portuguese and English). It walks you
+Open **<https://luuckyozz.github.io/Be-Quiet-MCHOSE/>** in Chrome or Edge (Portuguese and English;
+the page is also [`index.html`](index.html) in this repo). It walks you
 through everything in four steps, with no Python and nothing to install:
 
 1. **Choose** what to remove: mic prompts (recommended), mic + battery prompts, back to factory
