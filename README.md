@@ -19,6 +19,51 @@ There are two modes:
   prompt at all, so it skips it, **and the ~1.5s audio mute goes away with it**. Your music or game
   audio keeps playing when you toggle the mic.
 
+> [!CAUTION]
+> **Flashing is entirely at your own risk.** The flasher does its best to prevent failures (it
+> checks the firmware file, refuses already-modified images, requires you to confirm your stock
+> backup, and warns you when the tab loses focus), but I take no responsibility for problems caused
+> by not following the steps correctly, or for anything else that happens to your headset.
+> Whoever chooses to flash takes on the whole risk.
+>
+> **Gravar firmware é por sua conta e risco.** O flasher tenta ao máximo evitar falhas (confere o
+> arquivo, recusa firmware já modificado, exige que você confirme o backup do original e avisa se
+> a aba perder o foco), mas eu não me responsabilizo por problemas causados por não seguir os
+> passos corretamente, nem por qualquer outra coisa que aconteça com o seu fone. O risco é todo
+> de quem decide gravar.
+
+## The easy way: the flasher assistant
+
+Open **[`index.html`](index.html)** in Chrome or Edge (Portuguese and English). It walks you
+through everything in four steps, with no Python and nothing to install:
+
+1. **Choose** what to remove: mic prompts (recommended), mic + battery prompts, back to factory
+   stock, or a custom set of prompt groups.
+2. **Firmware:** one click downloads the official image from MCHOSE's server, then you drag it
+   onto the page. The page checks it and builds the patched image right in the browser, byte for
+   byte the same as `build_firmware.py --hide`. MCHOSE's server doesn't allow pages to download
+   the file directly, so the drag step can't be skipped; the stock file is remembered in the
+   browser for next time.
+3. **Connect** the 2.4G dongle.
+4. **Flash:** select your stock file again to confirm the backup is on your computer, then flash.
+
+The manual way below (Python + `flasher.html`) still works and gives full control.
+
+## Tray app: beeps, battery and EQ
+
+If you remove the mic and battery prompts, the headset no longer tells you when you mute or when
+the battery is low. [`tray-app/`](tray-app/) is a small native Windows app (C#, about 12 MB of
+RAM) that brings that back from the PC side, with short, quiet beeps that don't get in the way:
+
+- beeps when you mute and unmute (detected from the mic signal itself),
+- reads the battery over the dongle (HID), shows it on the tray icon and beeps at 20/10/5%,
+- a 10-band equalizer with MCHOSE's presets, so the official app doesn't need to stay open.
+
+It builds with the C# compiler that ships with Windows (`compilar.cmd`). Details in
+[tray-app/README.md](tray-app/README.md) (Portuguese).
+
+## How it works
+
 The headset uses an undocumented C-Media CM2025 chip and an "AOTA" firmware format that nobody
 had reverse-engineered before. The format, the (trivial) encryption, and the flash protocol are
 written up in [DECRYPTION.md](DECRYPTION.md) if you want the details.
@@ -41,10 +86,10 @@ check), and re-flashing the stock firmware fully reverses everything.
 ## Requirements
 
 - Windows, with Chrome or Edge (the flasher uses WebHID, which Firefox doesn't support).
-- Python 3.
+- Python 3 (only for the manual way).
 - The headset's 2.4G USB dongle. Bluetooth cannot be used for flashing.
 
-## Steps
+## Manual steps
 
 1. **Get your stock firmware.** Open the MCHOSE OTA config and download the headset image you want
    as your base. The English headset firmware is the `headset` entry with `type` `1`:
@@ -126,6 +171,12 @@ bisection (silence a group, flash, test which prompts went quiet, narrow down). 
 You're modifying firmware on your own hardware at your own risk. It worked cleanly here and is
 reversible, but nobody can promise your unit or a future firmware revision behaves identically.
 Always keep your stock image, flash the no-op first, and don't interrupt a flash.
+
+The flasher and the assistant try hard to prevent failures, but I take no responsibility for
+problems caused by not following the steps correctly, or for any other damage. Flashing is purely
+at the risk of whoever chooses to do it. / O flasher e o assistente tentam ao máximo evitar falhas,
+mas não me responsabilizo por problemas causados por não seguir os passos corretamente, nem por
+qualquer outro dano. Gravar é puro risco de quem decidir fazer.
 
 ## License
 
