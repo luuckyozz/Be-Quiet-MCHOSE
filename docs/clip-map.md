@@ -7,6 +7,9 @@ There are 18 prompt clips. These two are confirmed by testing on the device:
 - **clip 8 = mic on**
 - **clip 9 = mic off**
 
+With hide mode on firmware 1.0.1.5, entry 8 turned out to be the prompt played when you *mute*
+the mic and entry 9 the one played when you *unmute* it (tested one at a time on a real unit).
+
 Also identified: "adapter connection" is one of clips 2-4 (it went silent when that group was
 muted). Power on, power off and "adapter mode" are other clips and were left untouched. The rest
 weren't individually pinned down because they couldn't be triggered on demand, but for silencing

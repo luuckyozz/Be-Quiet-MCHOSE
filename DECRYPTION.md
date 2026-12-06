@@ -71,6 +71,36 @@ entropy under every transform, and decoding it as TrueSpeech, ADPCM, G.711/G.726
 every byte/bit/nibble reordering) produced only noise. That's why this tool silences clips rather
 than replacing them.
 
+## The clip directory (sdfs index)
+
+The 0x40-0x27F part of the decrypted `tone.bin` is a directory with one 32-byte entry per clip,
+in the same order as the clip table (18 entries). Comparing English 1.0.1.5 (`1015.bin`) with
+Chinese 0.0.3.6 (`0036.bin`), whose clips have different positions and sizes, gives this layout:
+
+```
+bytes  0-11  clip name      identical in EN and CN
+bytes 12-15  position       entry 0 starts at the same place in both builds: these bytes match
+bytes 16-19  size           the last clip has the same size in both builds: from here on they match
+bytes 28-31  checksum       differs whenever the clip's audio differs
+```
+
+The fields are still scrambled after the XOR pad. What is known about this second layer:
+
+- Entries with the same plaintext prefix stay identical up to the first differing byte.
+- A difference only spreads towards later bytes, never back, like the carry of an addition.
+  Treating each entry as a 256-bit little-endian number plus a fixed key gives clean, plausible
+  differences for some entries (0, 1, 4, 17) but not for the rest, so it's not a plain addition.
+- Ruled out: per-column XOR, per-word addition, per-word affine multiplication, plain-text names
+  beyond the first few bytes.
+- The same scrambled run appears both in `param.bin` (around 0x364) and right after `reaf` in
+  `tone.bin` (0x24), so the layer seems to reuse one keystream.
+- `app.bin` is also still near-maximal entropy after the pad, so the code is not readable yet;
+  only its `ACTH` header decrypts.
+
+Because the entries can't be decoded, hide mode never edits a field: it copies a whole, valid
+entry over the target, which is enough to make the firmware skip that prompt. Decoding this
+layer would allow real changes, like shortening a clip into a beep.
+
 ## Flash protocol (WebHID)
 
 Matched to the official tool. The headset enumerates as USB HID VID 0x291D / PID 0x385D and is

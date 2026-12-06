@@ -3,10 +3,15 @@
 #
 #   python build_firmware.py firmware.bin                 # list the clips
 #   python build_firmware.py firmware.bin 8 9             # silence mic on/off, write *_silenced.bin + *_noop.bin
+#   python build_firmware.py firmware.bin --hide 8 9      # hide mic on/off (no prompt, no audio mute), write *_hidden.bin + *_noop.bin
+#   python build_firmware.py firmware.bin --hide 8 9 --donor 11   # same, copying entry 11 instead of the default 7
 #
-# It never touches the bootloader or code partitions: only the chosen clips in
-# tone.bin are overwritten with the bank's own comfort-noise frame, the partition
-# CRCs are recomputed, and the rest is byte-for-byte identical to stock.
+# It never touches the bootloader or code partitions. Silence mode overwrites the chosen
+# clips' audio in tone.bin with the bank's own comfort-noise frame. Hide mode leaves the audio
+# alone and replaces the chosen clips' 32-byte directory entries with a copy of another entry,
+# so the firmware no longer finds those prompts and skips them, including the ~1.5s audio
+# mute that normally plays with them. Either way the partition CRCs are recomputed and the
+# rest is byte-for-byte identical to stock.
 
 import os, sys, struct, zlib
 
@@ -14,6 +19,13 @@ PAD  = bytes.fromhex("a74f9dd95066da064987ae89848f3e28d77c3e2ffdc9905313252ae3e0
 IDLE = bytes.fromhex("3927beae2bc2b43ac25011b293f79d6a041b00f077f9c274b82331175923e68b")
 SYNC = bytes.fromhex("3b27627ec383")
 FRAME = 32
+
+# sdfs directory inside the decrypted tone.bin: one 32-byte entry per clip, starting at 0x40,
+# in the same order as the clip table below. The entries carry a second, still-undocumented
+# scrambling layer, so they're never edited field by field: hide mode only copies whole entries.
+DIR_OFF = 0x40
+DIR_ENTRY = 32
+DEFAULT_DONOR = 7
 
 # Clip tables for V9 Pro firmware, as (offset, length) into the DECRYPTED tone.bin.
 # EN = international/English firmware (mic on = 8, mic off = 9).
@@ -48,9 +60,10 @@ def read_dir(data):
 
 
 def pick_table(tone_plain):
+    # every clip must start with a sync frame: checking only the first one is not enough, because
+    # the first EN clip offset also happens to hold a sync frame in the CN firmware (0.0.3.6)
     for variant, clips in CLIPS.items():
-        o = clips[0][0]
-        if tone_plain[o:o + len(SYNC)] == SYNC:
+        if all(tone_plain[o:o + len(SYNC)] == SYNC for o, _ln in clips):
             return variant, clips
     return None, None
 
@@ -64,6 +77,19 @@ def silence(tone_plain, clips, targets):
                              f"run without indices to list, and see docs/clip-map.md")
         for k in range(1, ln // FRAME):          # keep the sync frame, replace the rest with comfort noise
             out[o + k * FRAME:o + (k + 1) * FRAME] = IDLE
+    return bytes(out)
+
+
+def hide(tone_plain, clips, targets, donor):
+    if donor in targets:
+        raise SystemExit(f"donor entry {donor} can't also be a target -- pick another with --donor")
+    if not 0 <= donor < len(clips):
+        raise SystemExit(f"donor entry {donor} is out of range (0-{len(clips) - 1})")
+    out = bytearray(tone_plain)
+    src = DIR_OFF + donor * DIR_ENTRY
+    for idx in targets:
+        dst = DIR_OFF + idx * DIR_ENTRY
+        out[dst:dst + DIR_ENTRY] = tone_plain[src:src + DIR_ENTRY]
     return bytes(out)
 
 
@@ -97,7 +123,19 @@ def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__ if False else "usage: python build_firmware.py firmware.bin [clip indices...]")
     src = sys.argv[1]
-    targets = [int(x) for x in sys.argv[2:]]
+    args = sys.argv[2:]
+    mode = "silence"
+    donor = DEFAULT_DONOR
+    if "--hide" in args:
+        mode = "hide"
+        args.remove("--hide")
+    if "--donor" in args:
+        i = args.index("--donor")
+        if i + 1 >= len(args):
+            raise SystemExit("--donor needs an entry index")
+        donor = int(args[i + 1])
+        del args[i:i + 2]
+    targets = [int(x) for x in args]
     stock = open(src, "rb").read()
     if stock[0:4] != b"AOTA":
         raise SystemExit("not an AOTA firmware image")
@@ -121,13 +159,26 @@ def main():
             print(f"  clip {i:2d}  offset 0x{o:05x}  {ln//FRAME:3d} frames  ~{ln/32*0.030:.1f}s{tag}")
         print("\nrun again with clip indices to silence, e.g.:  python build_firmware.py "
               f"{os.path.basename(src)} 8 9")
+        print("or to hide them (no prompt and no audio mute):  python build_firmware.py "
+              f"{os.path.basename(src)} --hide 8 9")
         return
+    for idx in targets:
+        if not 0 <= idx < len(clips):
+            raise SystemExit(f"clip {idx} is out of range (0-{len(clips) - 1})")
 
     base = os.path.splitext(src)[0]
     noop = repack(stock, xor(tone_plain))
     if noop != stock:
         raise SystemExit("internal error: no-op repack is not byte-identical to stock")
     open(base + "_noop.bin", "wb").write(noop)
+
+    if mode == "hide":
+        out = repack(stock, xor(hide(tone_plain, clips, targets, donor)))
+        open(base + "_hidden.bin", "wb").write(out)
+        print(f"hid clips {targets} (directory entries replaced with a copy of entry {donor})")
+        print(f"  {base}_noop.bin    (== stock, flash this first to validate the path)")
+        print(f"  {base}_hidden.bin  (flash this for real)")
+        return
 
     out = repack(stock, xor(silence(tone_plain, clips, targets)))
     open(base + "_silenced.bin", "wb").write(out)
