@@ -66,6 +66,12 @@ assets/                   ícone e fonte Nunito Sans (SIL Open Font License, ver
 tools/                    gerador do ícone (make-icon.cmd), só se o logo mudar
 ```
 
+## Créditos
+
+O app faz parte do fork de [Be-Quiet-MCHOSE](https://github.com/Ashbborn/Be-Quiet-MCHOSE), projeto
+original do **Ashbborn**, que fez a engenharia reversa do firmware do V9 Pro e tornou possível
+tirar os avisos de voz.
+
 ## Aviso
 
 Projeto da comunidade, sem vínculo com a MCHOSE. Use por sua conta e risco.

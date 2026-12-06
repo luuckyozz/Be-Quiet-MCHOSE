@@ -2,6 +2,12 @@
 
 Silence the voice prompts on the MCHOSE V9 Pro (and its C-Media CM2025 siblings).
 
+> This is a fork of **[Ashbborn/Be-Quiet-MCHOSE](https://github.com/Ashbborn/Be-Quiet-MCHOSE)**.
+> All the hard part is Ashbborn's work: reverse-engineering the AOTA firmware format, its
+> encryption and the flash protocol, plus the original patcher and flasher. This fork builds on
+> top of it (hide mode, the flasher assistant, the tray app and the Portuguese translation).
+> See [Credits](#credits).
+
 The MCHOSE V9 Pro wireless headset speaks a voice prompt every time you toggle the mic mute,
 and it hard-mutes whatever you're listening to for a second or two while it talks. On Chinese
 firmware it's in Chinese; on the international firmware it's in English. There is no setting to
@@ -180,6 +186,16 @@ at the risk of whoever chooses to do it. / O flasher e o assistente tentam ao m�
 mas não me responsabilizo por problemas causados por não seguir os passos corretamente, nem por
 qualquer outro dano. Gravar é puro risco de quem decidir fazer.
 
+## Credits
+
+- **[Ashbborn](https://github.com/Ashbborn)**, author of the
+  [original project](https://github.com/Ashbborn/Be-Quiet-MCHOSE): reverse-engineered the CM2025
+  "AOTA" firmware format, its encryption and the OTA flash protocol (all written up in
+  [DECRYPTION.md](DECRYPTION.md)), and wrote `build_firmware.py`, the WebHID flasher and the clip
+  map. Without that groundwork none of this fork would exist.
+- **[luuckyozz](https://github.com/luuckyozz)**, this fork: hide mode (no prompt and no audio mute),
+  the flasher assistant (`index.html`), the tray app (`tray-app/`) and the Portuguese version.
+
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE). The original copyright notice by Ashbborn is kept, as the license requires.
