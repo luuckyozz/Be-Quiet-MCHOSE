@@ -21,12 +21,15 @@
     <OutputPath>bin\$(Configuration)\</OutputPath>
     <BaseIntermediateOutputPath>obj\</BaseIntermediateOutputPath>
   </PropertyGroup>
+  <PropertyGroup>
+    <_TargetingPackDir>$([System.Environment]::GetFolderPath(SpecialFolder.ProgramFilesX86))\Reference Assemblies\Microsoft\Framework\.NETFramework\$(TargetFrameworkVersion)</_TargetingPackDir>
+  </PropertyGroup>
   <!--
-    The MSBuild inside Windows has no reference assemblies (no targeting pack), so use the installed
-    framework folder as the framework directory. Without this it warns, treats mscorlib as a
-    third-party DLL and copies it next to the exe. Visual Studio and CI use the normal path.
+    Without the .NET 4.8 targeting pack (a plain Windows install), use the installed framework
+    folder as the framework directory. Otherwise MSBuild warns, treats mscorlib as a third-party
+    DLL and copies it next to the exe. Machines with the pack (VS, CI) take the normal path.
   -->
-  <PropertyGroup Condition=" '$(MSBuildToolsVersion)' == '4.0' ">
+  <PropertyGroup Condition=" '$(MSBuildToolsVersion)' == '4.0' and !Exists('$(_TargetingPackDir)\mscorlib.dll') ">
     <_TargetFrameworkDirectories>$(MSBuildToolsPath)</_TargetFrameworkDirectories>
     <_FullFrameworkReferenceAssemblyPaths>$(MSBuildToolsPath)</_FullFrameworkReferenceAssemblyPaths>
     <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
