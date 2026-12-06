@@ -5,15 +5,20 @@ avisar quando você muta, desmuta ou quando a bateria está acabando. Este app d
 avisos, só que pelo PC, com bips baixos e curtos que não atrapalham o dia a dia. E traz o
 equalizador do fone, que no V9 Pro faz muita falta, sem precisar do MCHOSE HUB aberto.
 
-É um app nativo do Windows em C#, leve (por volta de 12 MB de RAM), que fica no canto da barra
-de tarefas.
+É um app nativo do Windows em C#, leve, que fica no canto da barra de tarefas.
+
+## Baixar
+
+Pegue o `AvisosMchose.exe` na página de
+[Releases](https://github.com/luuckyozz/Be-Quiet-MCHOSE/releases) e abra. Ele aparece na
+bandeja, perto do relógio. Não precisa instalar nada.
 
 ## O que ele faz
 
 - **Bip ao mutar e desmutar:** percebe quando o fone mutou pelo próprio sinal do microfone
   (mutado, o fone manda silêncio absoluto) e toca um bip curtinho no fone.
 - **Bateria:** lê a bateria do fone pelo receptor 2.4G (HID) e mostra a porcentagem no ícone da
-  bandeja. Avisa com um bip suave em 20%, 10% e 5%. Sabe quando o fone foi desligado e não
+  bandeja, com um bip suave em 20%, 10% e 5%; quando o fone é desligado, ele percebe e não
   confunde isso com bateria zerada.
 - **Equalizador:** 10 bandas (20 Hz a 20 kHz, de -20 a +20 dB), com os presets do app oficial
   (Música e Jogos) e os seus próprios. Aplica na hora e continua valendo com o app fechado.
@@ -22,36 +27,44 @@ de tarefas.
 
 ## Requisitos
 
-- Windows 10 ou 11.
+- Windows 10 ou 11 (usa o .NET Framework 4.8, que já vem no Windows).
 - Receptor 2.4G do V9 Pro plugado no PC.
 - Para o equalizador: o driver de áudio da C-Media que o **MCHOSE HUB** instala. Pode fechar o
   HUB depois; o EQ continua. Ainda não sabemos se desinstalar o HUB remove esse driver.
 
-## Como compilar
+## Compilar
 
-Não precisa instalar nada: o compilador de C# já vem no Windows (.NET Framework 4).
+Não precisa instalar nada: o projeto compila com o MSBuild que já vem no Windows.
 
 ```
-compilar.cmd
+build.cmd
 ```
 
-Gera o `AvisosMchose.exe` nesta pasta. Dê dois cliques para abrir; ele aparece na bandeja.
+Gera `bin\Release\AvisosMchose.exe`. O projeto `BeQuiet.Tray.csproj` também abre no Visual
+Studio ou no Rider. O código fica em C# 5 de propósito, para continuar compilando sem SDK.
+
 Opções de linha de comando: `--eq` abre o equalizador e `--painel` abre o painel.
 
-Configurações ficam em `HKCU\Software\AvisosMCHOSE`, os presets e o log em
+Configurações ficam em `HKCU\Software\AvisosMCHOSE`; presets e log em
 `%LOCALAPPDATA%\AvisosMCHOSE`.
 
-## Arquivos
+Cada tag `tray-v*` (por exemplo `tray-v1.0.0`) faz o GitHub Actions compilar e publicar o `.exe`
+numa Release.
 
-| Arquivo | O que é |
-| --- | --- |
-| `AvisosMchose.cs` | bandeja, detector do microfone, leitura da bateria e sons |
-| `EqCMedia.cs` | conversa com o efeito de áudio da C-Media (o EQ do driver) |
-| `EqJanela.cs` | janela do equalizador, presets e tema |
-| `Painel.cs` | painel que abre ao clicar no ícone |
-| `Visual.cs` | fonte, logo, ícone da bandeja e botões |
-| `gerar_icone.cs` | gera o `icone.ico` durante a compilação |
-| `fontes/` | Nunito Sans, sob a [SIL Open Font License](fontes/OFL.txt) |
+## Estrutura
+
+```
+src/
+  Program.cs              entrada, instância única
+  TrayApplication.cs      ícone da bandeja; liga detector, bateria, painel e EQ
+  Audio/                  detector de mute pelo microfone, sons, interop do winmm
+  Headset/                leitura da bateria pelo canal HID do receptor
+  Equalizer/              EQ do efeito de áudio da C-Media (Core Audio / COM) e presets
+  UI/                     tema, painel, janela do EQ e controles desenhados
+  Infrastructure/         configurações, caminhos e log
+assets/                   ícone e fonte Nunito Sans (SIL Open Font License, ver assets/fonts/OFL.txt)
+tools/                    gerador do ícone (make-icon.cmd), só se o logo mudar
+```
 
 ## Aviso
 

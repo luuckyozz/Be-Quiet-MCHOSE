@@ -59,7 +59,9 @@ RAM) that brings that back from the PC side, with short, quiet beeps that don't 
 - reads the battery over the dongle (HID), shows it on the tray icon and beeps at 20/10/5%,
 - a 10-band equalizer with MCHOSE's presets, so the official app doesn't need to stay open.
 
-It builds with the C# compiler that ships with Windows (`compilar.cmd`). Details in
+Download `AvisosMchose.exe` from the [Releases](https://github.com/luuckyozz/Be-Quiet-MCHOSE/releases)
+page, or build it yourself with `tray-app\build.cmd`, which uses the MSBuild that ships with
+Windows, so no SDK is needed (`BeQuiet.Tray.csproj` also opens in Visual Studio). Details in
 [tray-app/README.md](tray-app/README.md) (Portuguese).
 
 ## How it works

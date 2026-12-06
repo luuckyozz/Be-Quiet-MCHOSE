@@ -1,0 +1,38 @@
+name: Tray app
+
+on:
+  push:
+    branches: [main]
+    tags: ['tray-v*']
+  pull_request:
+    paths: ['tray-app/**', '.github/workflows/tray-app.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        shell: cmd
+        run: tray-app\build.cmd
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AvisosMchose
+          path: tray-app/bin/Release/AvisosMchose.exe
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/tray-v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" tray-app/bin/Release/AvisosMchose.exe \
+            --title "Avisos MCHOSE ${GITHUB_REF_NAME#tray-v}" \
+            --notes "Tray app for the MCHOSE V9 Pro: mic and low-battery beeps from the PC, plus the 10-band EQ. Download AvisosMchose.exe and run it; it lives in the tray. See tray-app/README.md."

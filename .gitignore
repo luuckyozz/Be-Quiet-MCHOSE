@@ -3,4 +3,5 @@
 __pycache__/
 *.pyc
 *.exe
-*.ico
+tray-app/bin/
+tray-app/obj/
