@@ -20,8 +20,9 @@ bandeja, perto do relógio. Não precisa instalar nada.
 - **Bateria:** lê a bateria do fone pelo receptor 2.4G (HID) e mostra a porcentagem no ícone da
   bandeja, com um bip suave em 20%, 10% e 5%; quando o fone é desligado, ele percebe e não
   confunde isso com bateria zerada.
-- **Equalizador:** 10 bandas (20 Hz a 20 kHz, de -20 a +20 dB), com os presets do app oficial
-  (Música e Jogos) e os seus próprios. Aplica na hora e continua valendo com o app fechado.
+- **Equalizador:** 10 bandas (20 Hz a 20 kHz, de -20 a +20 dB). Vem com presets feitos para o
+  V9 Pro (música, jogos, conversa no Discord, filmes) e você pode salvar os seus. Aplica na hora
+  e continua valendo com o app fechado.
 - **Painel:** clique no ícone para ver bateria e microfone, abrir o EQ, testar os sons e ligar
   ou desligar cada aviso. Pode iniciar junto com o Windows.
 

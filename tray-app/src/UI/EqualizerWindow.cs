@@ -7,7 +7,7 @@ using BeQuiet.Tray.Equalizer;
 
 namespace BeQuiet.Tray.UI
 {
-    /// <summary>10-band equalizer with the official presets plus the user's own. Changes apply live.</summary>
+    /// <summary>10-band equalizer with the built-in presets plus the user's own. Changes apply live.</summary>
     internal sealed class EqualizerWindow : Form
     {
         private const string CustomPresetName = "Personalizado";
@@ -155,7 +155,7 @@ namespace BeQuiet.Tray.UI
             foreach (Preset preset in _userPresets) AddMenuPreset(preset);
 
             AddMenuGroup("Música", PresetGroup.Music);
-            AddMenuGroup("Jogos", PresetGroup.Games);
+            AddMenuGroup("Jogos e outros", PresetGroup.Games);
         }
 
         private void AddMenuGroup(string title, PresetGroup group)

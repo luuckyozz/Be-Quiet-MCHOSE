@@ -64,7 +64,7 @@ RAM) that brings that back from the PC side, with short, quiet beeps that don't 
 
 - beeps when you mute and unmute (detected from the mic signal itself),
 - reads the battery over the dongle (HID), shows it on the tray icon and beeps at 20/10/5%,
-- a 10-band equalizer with MCHOSE's presets, so the official app doesn't need to stay open.
+- a 10-band equalizer with its own presets, so the official app doesn't need to stay open.
 
 Download `AvisosMchose.exe` from the [Releases](https://github.com/luuckyozz/Be-Quiet-MCHOSE/releases)
 page, or build it yourself with `tray-app\build.cmd`, which uses the MSBuild that ships with

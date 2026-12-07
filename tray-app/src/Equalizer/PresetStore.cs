@@ -7,33 +7,26 @@ namespace BeQuiet.Tray.Equalizer
 {
     internal static class PresetStore
     {
-        /// <summary>The presets that ship with the official app (eq.json), with translated names.</summary>
+        // Our own curves. The V9 Pro is tuned very flat, so most of them add a little warmth or
+        // presence instead of reshaping the sound; gains stay within about +-7 dB to avoid clipping.
+        // Bands: 20, 60, 100, 250, 500 Hz, 1, 2, 4, 8, 20 kHz.
         public static readonly Preset[] BuiltIn =
         {
             new Preset("Plano", PresetGroup.Music, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
-            new Preset("Graves", PresetGroup.Music, 11, 7, 3, 0, 0, -6, -10, -10, -2, -2),
-            new Preset("Agudos", PresetGroup.Music, -10, -11, -12, -6, 2, 8, 13, 13, 11, 14),
-            new Preset("Vocal", PresetGroup.Music, -13, -8, 0, 6, 14, 4, -4, -7, -8, -10),
-            new Preset("Rock", PresetGroup.Music, 6, 3, -8, -12, -4, 3, 8, 10, 10, 7),
-            new Preset("Rock suave", PresetGroup.Music, 5, 5, 2, -2, -8, -12, -4, 0, 7, 9),
-            new Preset("Heavy metal", PresetGroup.Music, 12, 7, -3, 4, 13, 8, 3, -3, 8, 12),
-            new Preset("Dance", PresetGroup.Music, 5, 2, 0, -10, -5, 0, 6, 12, 11, 10),
-            new Preset("Rap", PresetGroup.Music, -13, -9, -4, 2, 8, 12, 2, -11, -2, 8),
-            new Preset("Jazz", PresetGroup.Music, -8, 6, 0, 8, -8, 10, -2, 13, 8, 1),
-            new Preset("Clássica", PresetGroup.Music, 0, 7, -1, -7, -12, -8, 0, 10, 4, -5),
-            new Preset("Ao vivo", PresetGroup.Music, -6, 0, 4, 8, 9, 9, 5, 3, 2, 1),
-            new Preset("Valorant 1", PresetGroup.Games, -6, -5, 0, -6, 0, 0, 6, -3, 2, 0),
-            new Preset("Valorant 2", PresetGroup.Games, -2, 1, 4, 6, -2, 1, 3, 2, -3, 1),
-            new Preset("Valorant 3", PresetGroup.Games, -10, -5, 10, -2, 3, 2, 0, 2, 3, 0),
-            new Preset("CS 1", PresetGroup.Games, 10, -5, 10, -2, 3, 2, 2, 5, 3, 2),
-            new Preset("CS 2", PresetGroup.Games, 4, 5, 0, -2, -2, 2, 2, 0, 3, 3),
-            new Preset("Apex 1", PresetGroup.Games, 6, -4, 2, -2, -2, 2, 2, 2, -1, 0),
-            new Preset("Apex 2", PresetGroup.Games, 3, 2, 0, 0, -2, -1, -1, 0, -1, -2),
-            new Preset("PUBG 1", PresetGroup.Games, 5, 3, 10, -2, 3, 2, -3, 2, 3, 0),
-            new Preset("PUBG 2", PresetGroup.Games, 10, -5, 10, -2, 3, 2, 2, 5, 3, 2),
-            new Preset("PUBG 3", PresetGroup.Games, -2, -1, 0, 1, 2, 1, 0, -1, -2, -2),
-            new Preset("CrossFire", PresetGroup.Games, 5, -1, 3, 2, -1, -1, 1, 0, 0, 1),
-            new Preset("Delta Force", PresetGroup.Games, -3, -3, 11, 4, 8, 4, 4, 5, 5, 0),
+            new Preset("Equilibrado", PresetGroup.Music, 3, 3, 2, 0, -1, 0, 1, 2, 3, 2),
+            new Preset("Graves fortes", PresetGroup.Music, 7, 6, 4, 1, 0, 0, 0, 0, 1, 1),
+            new Preset("Graves suaves", PresetGroup.Music, 4, 3, 2, 0, 0, 0, 0, 0, 0, 0),
+            new Preset("Brilho", PresetGroup.Music, 0, 0, 0, 0, 0, 1, 2, 4, 5, 4),
+            new Preset("Vocal", PresetGroup.Music, -2, -2, -1, 0, 2, 3, 3, 2, 0, -1),
+            new Preset("Acústico", PresetGroup.Music, 2, 2, 1, 0, 1, 1, 2, 2, 2, 1),
+            new Preset("Eletrônica", PresetGroup.Music, 6, 5, 3, 0, -2, -1, 1, 3, 4, 3),
+            new Preset("Rock", PresetGroup.Music, 4, 3, 1, -1, -2, 0, 2, 3, 3, 2),
+            new Preset("Volume baixo", PresetGroup.Music, 5, 4, 2, 0, 0, 0, 0, 1, 2, 2),
+            new Preset("Passos", PresetGroup.Games, -4, -3, -2, -1, 0, 2, 4, 5, 3, 0),
+            new Preset("Tiro tático", PresetGroup.Games, -2, -1, 0, 0, 1, 2, 3, 4, 2, 0),
+            new Preset("Imersão", PresetGroup.Games, 5, 4, 3, 1, 0, 0, 1, 2, 2, 1),
+            new Preset("Conversa", PresetGroup.Games, -3, -2, -1, -2, 0, 2, 3, 2, 0, -1),
+            new Preset("Filmes e séries", PresetGroup.Games, 4, 3, 2, 0, 0, 1, 2, 1, 1, 1),
         };
 
         // File format: one preset per line, "name|g1,g2,...,g10".
@@ -41,13 +34,7 @@ namespace BeQuiet.Tray.Equalizer
         {
             string file = AppPaths.PresetsFile;
             var presets = new List<Preset>();
-            if (!File.Exists(file))
-            {
-                // first run: bring over the custom preset the official app had
-                presets.Add(new Preset("meu default", PresetGroup.User, 4, 5, -2, -1, 0, 3, 3, 6, 8, 4));
-                SaveUserPresets(presets);
-                return presets;
-            }
+            if (!File.Exists(file)) return presets;
 
             foreach (string line in File.ReadAllLines(file))
             {
