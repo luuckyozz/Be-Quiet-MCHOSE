@@ -23,6 +23,7 @@ namespace BeQuiet.Tray.UI
         private readonly Label _status = new Label();
         private List<Preset> _userPresets = new List<Preset>();
         private Preset _current;
+        private int? _menuClosedByButtonAt;
 
         public EqualizerWindow()
         {
@@ -68,7 +69,14 @@ namespace BeQuiet.Tray.UI
 
             Controls.AddRange(new Control[] { title, subtitle, switchLabel, _enabledSwitch, _presetButton, _saveButton, _deleteButton, _resetButton, _graph, _status });
 
-            _presetButton.Click += delegate { BuildPresetMenu(); _presetMenu.Show(_presetButton, new Point(0, _presetButton.Height + 4)); };
+            _presetMenu.Closing += (sender, e) =>
+            {
+                // a click on the button itself closes the menu before the button sees it; remember it so
+                // that click toggles the menu shut instead of opening it again
+                bool onButton = _presetButton.ClientRectangle.Contains(_presetButton.PointToClient(Cursor.Position));
+                _menuClosedByButtonAt = e.CloseReason == ToolStripDropDownCloseReason.AppClicked && onButton ? Environment.TickCount : (int?)null;
+            };
+            _presetButton.Click += delegate { TogglePresetMenu(); };
             _enabledSwitch.CheckedChanged += delegate { Apply(() => HeadsetEqualizer.SetEnabled(_enabledSwitch.Checked)); _graph.Active = _enabledSwitch.Checked; };
             _graph.BandChanged += (band, gain) => Apply(() => HeadsetEqualizer.SetBand(band, gain));
             _graph.EditFinished += SelectMatchingPreset;
@@ -145,6 +153,15 @@ namespace BeQuiet.Tray.UI
             _presetButton.Text = _current != null ? _current.Name : CustomPresetName;
             _deleteButton.Enabled = _current != null && !_current.IsBuiltIn;
             _presetButton.Invalidate();
+        }
+
+        private void TogglePresetMenu()
+        {
+            bool justClosed = _menuClosedByButtonAt.HasValue && Environment.TickCount - _menuClosedByButtonAt.Value < 1000;
+            _menuClosedByButtonAt = null;
+            if (justClosed) return;
+            BuildPresetMenu();
+            _presetMenu.Show(_presetButton, new Point(0, _presetButton.Height + 4));
         }
 
         private void BuildPresetMenu()
